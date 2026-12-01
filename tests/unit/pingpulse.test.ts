@@ -311,7 +311,7 @@ describe("PingPulse TLS Expiry Inspector & Dynamic SVG Badge", () => {
     );
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("image/svg+xml");
-    expect(res.headers.get("cache-control")).toContain("no-cache");
+    expect(res.headers.get("cache-control")).toContain("max-age=60");
     const body = await res.text();
     expect(body).toContain("<svg");
   });
@@ -456,5 +456,47 @@ describe("PingPulse Env, RFC 7807, SQLite persistence & Observability", () => {
       "Todos los sistemas operativos",
     );
     expect(TRANSLATIONS.en.statusOperational).toBe("All systems operational");
+  });
+
+  it("rate-limits POST /api/monitors/probe-url and caches SVG badges for 60s", async () => {
+    const { POST: postProbeUrl } = await import(
+      "@/app/api/monitors/probe-url/route"
+    );
+    const { GET: getBadge } = await import("@/app/api/badge/[monitorId]/route");
+    const { clearRateLimits } = await import("@/lib/rate-limit");
+
+    clearRateLimits();
+    for (let i = 0; i < 15; i += 1) {
+      const res = await postProbeUrl(
+        new Request("http://localhost:3007/api/monitors/probe-url", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-forwarded-for": "198.51.100.42",
+          },
+          body: JSON.stringify({ url: "http://127.0.0.1/blocked" }),
+        }),
+      );
+      expect(res.status).toBe(400);
+    }
+    const limited = await postProbeUrl(
+      new Request("http://localhost:3007/api/monitors/probe-url", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-forwarded-for": "198.51.100.42",
+        },
+        body: JSON.stringify({ url: "http://127.0.0.1/blocked" }),
+      }),
+    );
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("Retry-After")).toBeTruthy();
+
+    const badgeRes = await getBadge(
+      new Request("http://localhost:3007/api/badge/mon-acme-api.svg"),
+      { params: Promise.resolve({ monitorId: "mon-acme-api.svg" }) },
+    );
+    expect(badgeRes.status).toBe(200);
+    expect(badgeRes.headers.get("Cache-Control")).toContain("max-age=60");
   });
 });

@@ -38,7 +38,8 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "no-cache, no-store, must-revalidate",
+      "Cache-Control":
+        "public, max-age=60, s-maxage=60, stale-while-revalidate=30",
       "x-request-id": requestId,
     },
   });

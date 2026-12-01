@@ -2,9 +2,25 @@ import { ProbeUrlSchema } from "@/contracts/pingpulse";
 import { probeTargetUrl } from "@/core/worker";
 import { getRequestId } from "@/lib/logger";
 import { jsonResponse, problemResponse } from "@/lib/problem-details";
+import { checkRateLimit, extractClientIp } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   const requestId = getRequestId(request);
+  const ip = extractClientIp(request);
+  const rate = checkRateLimit(`probe-url:${ip}`, 15, 60_000);
+  if (!rate.allowed) {
+    const res = problemResponse({
+      status: 429,
+      title: "Too Many Requests",
+      detail:
+        "Límite de sondeos alcanzado. Intenta nuevamente en unos segundos.",
+      requestId,
+      extensions: { retryAfterSeconds: rate.retryAfterSeconds },
+    });
+    res.headers.set("Retry-After", String(rate.retryAfterSeconds));
+    return res;
+  }
+
   let body: unknown;
   try {
     body = await request.json();
