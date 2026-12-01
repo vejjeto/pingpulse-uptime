@@ -44,6 +44,10 @@ pnpm dev
 
 Abre `http://localhost:3007`, `/demo`, `/status/public` o `/api/docs`.
 
+### Despliegue y Persistencia
+
+Por usar `node:sqlite` (WAL) y workers/sondeos en proceso, está pensado para **contenedor Node persistente** (**Fly.io, Railway o Render** con volumen `/app/data` usando `Dockerfile` y `docker-compose.yml` incluidos), no serverless efímero. `src/db/queries.pg.ts` se mantiene únicamente como helper SQL testeado de referencia para una futura migración a PostgreSQL `PERCENTILE_CONT`.
+
 ---
 
 ## 4. Trade-offs Honestos (100 → 100k Monitores)

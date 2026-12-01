@@ -57,8 +57,13 @@ export function runMigrations(sqlite: DatabaseSync): void {
 
 function resolveDbFilePath(): string {
   const raw = process.env.DATABASE_URL?.trim();
-  if (!raw || raw.startsWith("postgres")) {
+  if (!raw) {
     return path.resolve(process.cwd(), "data/pingpulse.db");
+  }
+  if (/^postgres(?:ql)?:\/\//i.test(raw)) {
+    throw new Error(
+      "Unsupported DATABASE_URL protocol (postgres://). PingPulse runs on node:sqlite WAL — use file:./data/pingpulse.db or :memory: with a persistent volume.",
+    );
   }
   if (raw === ":memory:") return raw;
   const cleaned = raw.startsWith("file:") ? raw.slice(5) : raw;
