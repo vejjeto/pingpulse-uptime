@@ -3,9 +3,22 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PingPulse — Uptime, Latencia P95 & Status Pages",
+  title: "PingPulse — Monitor de Uptime, Latencia P95 & Páginas de Estado",
   description:
-    "Monitor de disponibilidad HTTP con guard anti-SSRF, percentiles P50/P95/P99, máquina de incidentes y webhooks HMAC-SHA256.",
+    "Monitor HTTP de disponibilidad con anti-SSRF DNS, percentiles P50/P95/P99, inspector SSL/TLS, alertas HMAC y badges SVG dinámicos.",
+  openGraph: {
+    title: "PingPulse — Monitor de Uptime, Latencia P95 & Páginas de Estado",
+    description:
+      "Monitor HTTP de disponibilidad con anti-SSRF DNS, percentiles P50/P95/P99, inspector SSL/TLS, alertas HMAC y badges SVG dinámicos.",
+    type: "website",
+    locale: "es_ES",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PingPulse — Monitor de Uptime, Latencia P95 & Páginas de Estado",
+    description:
+      "Monitor HTTP de disponibilidad con anti-SSRF DNS, percentiles P50/P95/P99, inspector SSL/TLS, alertas HMAC y badges SVG dinámicos.",
+  },
 };
 
 const THEME_INIT_SCRIPT = `

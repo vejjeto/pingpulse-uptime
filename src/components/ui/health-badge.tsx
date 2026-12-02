@@ -27,7 +27,7 @@ export function HealthBadge({
       }`}
     >
       <span
-        className={`h-2 w-2 rounded-full ${healthy ? "bg-emerald-500 animate-pulse" : "bg-zinc-400"}`}
+        className={`h-2 w-2 rounded-full ${healthy ? "bg-emerald-500 status-live-dot text-emerald-500" : "bg-zinc-400"}`}
       />
       {healthy
         ? `API OK${data?.dbLatencyMs ? ` · ${data.dbLatencyMs}ms` : ""}`

@@ -17,6 +17,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Activity,
   AlertTriangle,
+  Check,
   CheckCircle2,
   Copy,
   ExternalLink,
@@ -28,14 +29,25 @@ import {
   Shield,
   Trash2,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import * as React from "react";
-import { CreateMonitorModal } from "./create-monitor-modal";
 import { LanguageToggle } from "./language-toggle";
-import { LatencyChart } from "./latency-chart";
 import { ProbeUrlPanel } from "./probe-url-panel";
 import { ThemeToggle } from "./theme-toggle";
 import { UptimeBars } from "./uptime-bars";
+
+const CreateMonitorModal = dynamic(
+  () => import("./create-monitor-modal").then((m) => m.CreateMonitorModal),
+  { ssr: false },
+);
+const LatencyChart = dynamic(
+  () => import("./latency-chart").then((m) => m.LatencyChart),
+  {
+    ssr: false,
+    loading: () => <div className="shimmer-block h-64 w-full rounded-xl" />,
+  },
+);
 
 interface DashboardClientProps {
   initialMonitors: MonitorSummary[];
@@ -57,6 +69,7 @@ export function DashboardClient({
   const { locale, t } = useLocale();
   const queryClient = useQueryClient();
   const { pushToast } = useUiToast();
+  const [copiedBadge, setCopiedBadge] = React.useState(false);
   const {
     selectedMonitorId,
     timeWindow,
@@ -516,15 +529,21 @@ export function DashboardClient({
                       onClick={() => {
                         const snippet = `![Uptime](${window.location.origin}/api/badge/${selectedMonitor.id}.svg)`;
                         void navigator.clipboard?.writeText(snippet);
+                        setCopiedBadge(true);
+                        window.setTimeout(() => setCopiedBadge(false), 1800);
                         pushToast({
                           title: t.badgeCopiedTitle,
                           description: snippet,
                           variant: "info",
                         });
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 px-2.5 py-1 font-mono text-[11px] text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 px-2.5 py-1 font-mono text-[11px] text-zinc-600 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                     >
-                      <Copy className="h-3 w-3" />
+                      {copiedBadge ? (
+                        <Check className="h-3 w-3 text-emerald-500" />
+                      ) : (
+                        <Copy className="h-3 w-3" />
+                      )}
                       {t.copyBadgeMarkdown}
                     </button>
                   </div>
