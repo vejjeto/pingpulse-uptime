@@ -1,6 +1,7 @@
 import { renderUptimeBadgeSvg } from "@/core/badge";
 import { listMonitorSummaries } from "@/core/service";
 import { db } from "@/db";
+import { ensureSeeded } from "@/db/seed-data";
 import { getRequestId } from "@/lib/logger";
 import { problemResponse } from "@/lib/problem-details";
 
@@ -14,6 +15,7 @@ export async function GET(
     ? rawParam.slice(0, -4)
     : rawParam;
 
+  await ensureSeeded(db);
   const monitors = await listMonitorSummaries(db);
   const monitor = monitors.find(
     (m) => m.id === monitorId || m.slug === monitorId,

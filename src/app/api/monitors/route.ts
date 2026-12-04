@@ -1,11 +1,13 @@
 import { CreateMonitorSchema } from "@/contracts/pingpulse";
 import { createMonitor, listMonitorSummaries } from "@/core/service";
 import { db } from "@/db";
+import { ensureSeeded } from "@/db/seed-data";
 import { getRequestId } from "@/lib/logger";
 import { jsonResponse, problemResponse } from "@/lib/problem-details";
 
 export async function GET(request: Request) {
   const requestId = getRequestId(request);
+  await ensureSeeded(db);
   const items = await listMonitorSummaries(db);
   return jsonResponse({ monitors: items }, { requestId });
 }
