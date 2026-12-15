@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/vejjeto/pingpulse-uptime/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
 
+![Vista previa de PingPulse Uptime en modo oscuro](./docs/preview.png)
+
 Monitor HTTP de disponibilidad **standalone** con guardia anti-SSRF por resolución DNS (incluyendo saltos de redirección), paridad SQL con `PERCENTILE_CONT`, inspector de expiración de certificados SSL/TLS, badges SVG dinámicos, máquina de estados de incidentes de 2 fallos consecutivos con webhooks HMAC-SHA256, `/demo` interactiva y páginas públicas `/status/public`.
 
 ## Qué hace este proyecto
@@ -42,7 +44,7 @@ pnpm db:migrate && pnpm db:seed
 pnpm dev
 ```
 
-Abre `http://localhost:3007`, `/demo`, `/status/public` o `/api/docs`.
+Abre `http://localhost:3007`, `/demo`, `/status/public`, `/api/docs`, `/api/ready` o `/api/metrics` (Prometheus + hook OpenTelemetry en `src/instrumentation.ts`).
 
 ### Despliegue y Persistencia
 
